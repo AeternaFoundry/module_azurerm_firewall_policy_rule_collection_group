@@ -148,6 +148,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.firewall_policy_rule_collection_groups : (
+        can(regex("^[^\\W_][\\w-.]*[\\w]$", v.name))
+      )
+    ])
+    error_message = "The name must begin with a letter or number, end with a letter, number or underscore, and may contain only letters, numbers, underscores, periods, or hyphens."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.firewall_policy_rule_collection_groups : (
         v.priority >= 100 && v.priority <= 65000
       )
     ])
@@ -172,6 +180,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.firewall_policy_rule_collection_groups : (
+        v.application_rule_collection == null || alltrue([for item in v.application_rule_collection : (contains(["Allow", "Deny"], item.action))])
+      )
+    ])
+    error_message = "must be one of: Allow, Deny"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.firewall_policy_rule_collection_groups : (
         v.application_rule_collection == null || alltrue([for item in v.application_rule_collection : (alltrue([for item in item.rule : (length(item.name) > 0)]))])
       )
     ])
@@ -184,6 +200,14 @@ EOT
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.firewall_policy_rule_collection_groups : (
+        v.application_rule_collection == null || alltrue([for item in v.application_rule_collection : (alltrue([for item in item.rule : (item.protocols == null || alltrue([for item in item.protocols : (contains(["Http", "Https", "Mssql"], item.type))]))]))])
+      )
+    ])
+    error_message = "must be one of: Http, Https, Mssql"
   }
   validation {
     condition = alltrue([
@@ -268,6 +292,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.firewall_policy_rule_collection_groups : (
+        v.network_rule_collection == null || alltrue([for item in v.network_rule_collection : (contains(["Allow", "Deny"], item.action))])
+      )
+    ])
+    error_message = "must be one of: Allow, Deny"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.firewall_policy_rule_collection_groups : (
         v.network_rule_collection == null || alltrue([for item in v.network_rule_collection : (alltrue([for item in item.rule : (length(item.name) > 0)]))])
       )
     ])
@@ -280,6 +312,14 @@ EOT
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.firewall_policy_rule_collection_groups : (
+        v.network_rule_collection == null || alltrue([for item in v.network_rule_collection : (alltrue([for item in item.rule : (alltrue([for x in item.protocols : contains(["Any", "ICMP", "TCP", "UDP"], x)]))]))])
+      )
+    ])
+    error_message = "must be one of: Any, ICMP, TCP, UDP"
   }
   validation {
     condition = alltrue([
@@ -356,6 +396,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.firewall_policy_rule_collection_groups : (
+        v.nat_rule_collection == null || alltrue([for item in v.nat_rule_collection : (alltrue([for item in item.rule : (alltrue([for x in item.protocols : contains(["TCP", "UDP"], x)]))]))])
+      )
+    ])
+    error_message = "must be one of: TCP, UDP"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.firewall_policy_rule_collection_groups : (
         v.nat_rule_collection == null || alltrue([for item in v.nat_rule_collection : (alltrue([for item in item.rule : (item.source_ip_groups == null || (alltrue([for x in item.source_ip_groups : length(x) > 0])))]))])
       )
     ])
@@ -377,6 +425,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 22 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 16 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
