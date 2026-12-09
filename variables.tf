@@ -56,6 +56,11 @@ Optional:
             - protocols (required)
             - source_addresses (optional)
             - source_ip_groups (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -120,6 +125,12 @@ EOT
         source_ip_groups      = optional(list(string))
       }))
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
