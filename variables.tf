@@ -167,6 +167,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.firewall_policy_rule_collection_groups : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.firewall_policy_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.firewall_policy_rule_collection_groups : (
         v.priority >= 100 && v.priority <= 65000
       )
     ])
@@ -194,7 +202,7 @@ EOT
         v.application_rule_collection == null || alltrue([for item in v.application_rule_collection : (contains(["Allow", "Deny"], item.action))])
       )
     ])
-    error_message = "must be one of: Allow, Deny"
+    error_message = "must be one of: \"Allow\", \"Deny\""
   }
   validation {
     condition = alltrue([
@@ -218,7 +226,7 @@ EOT
         v.application_rule_collection == null || alltrue([for item in v.application_rule_collection : (alltrue([for item in item.rule : (item.protocols == null || alltrue([for item in item.protocols : (contains(["Http", "Https", "Mssql"], item.type))]))]))])
       )
     ])
-    error_message = "must be one of: Http, Https, Mssql"
+    error_message = "must be one of: \"Http\", \"Https\", \"Mssql\""
   }
   validation {
     condition = alltrue([
@@ -306,7 +314,7 @@ EOT
         v.network_rule_collection == null || alltrue([for item in v.network_rule_collection : (contains(["Allow", "Deny"], item.action))])
       )
     ])
-    error_message = "must be one of: Allow, Deny"
+    error_message = "must be one of: \"Allow\", \"Deny\""
   }
   validation {
     condition = alltrue([
@@ -330,7 +338,7 @@ EOT
         v.network_rule_collection == null || alltrue([for item in v.network_rule_collection : (alltrue([for item in item.rule : (alltrue([for x in item.protocols : contains(["Any", "ICMP", "TCP", "UDP"], x)]))]))])
       )
     ])
-    error_message = "must be one of: Any, ICMP, TCP, UDP"
+    error_message = "must be one of: \"Any\", \"ICMP\", \"TCP\", \"UDP\""
   }
   validation {
     condition = alltrue([
@@ -386,7 +394,7 @@ EOT
         v.nat_rule_collection == null || alltrue([for item in v.nat_rule_collection : (contains(["Dnat"], item.action))])
       )
     ])
-    error_message = "must be one of: Dnat"
+    error_message = "must be one of: \"Dnat\""
   }
   validation {
     condition = alltrue([
@@ -410,7 +418,7 @@ EOT
         v.nat_rule_collection == null || alltrue([for item in v.nat_rule_collection : (alltrue([for item in item.rule : (alltrue([for x in item.protocols : contains(["TCP", "UDP"], x)]))]))])
       )
     ])
-    error_message = "must be one of: TCP, UDP"
+    error_message = "must be one of: \"TCP\", \"UDP\""
   }
   validation {
     condition = alltrue([
@@ -436,6 +444,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 16 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 14 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
